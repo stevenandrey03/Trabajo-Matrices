@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resolutor de Sistemas de Ecuaciones</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        .tabs {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ddd;
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            color: #7f8c8d;
+            font-weight: bold;
+        }
+        .tab-btn.active {
+            color: #3498db;
+            border-bottom: 3px solid #3498db;
+        }
+        .system-form {
+            display: none;
+        }
+        .system-form.active {
+            display: block;
+        }
+        .row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            gap: 8px;
+        }
+        input[type="number"] {
+            width: 60px;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 16px;
+        }
+        button.solve-btn {
+            width: 100%;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background 0.3s;
+        }
+        button.solve-btn:hover {
+            background-color: #27ae60;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #eef2f3;
+            border-left: 5px solid #3498db;
+            border-radius: 4px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Sistemas de Ecuaciones</h1>
+    
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('2x2')">2 x 2</button>
+        <button class="tab-btn" onclick="switchTab('3x3')">3 x 3</button>
+    </div>
+
+    <div id="sys2x2" class="system-form active">
+        <p style="text-align:center; color:#7f8c8d;">Forma: ax + by = c</p>
+        <div class="row">
+            <input type="number" id="a1" placeholder="a1"> <span>x +</span>
+            <input type="number" id="b1" placeholder="b1"> <span>y =</span>
+            <input type="number" id="c1" placeholder="c1">
+        </div>
+        <div class="row">
+            <input type="number" id="a2" placeholder="a2"> <span>x +</span>
+            <input type="number" id="b2" placeholder="b2"> <span>y =</span>
+            <input type="number" id="c2" placeholder="c2">
+        </div>
+        <button class="solve-btn" onclick="resolver2x2()">Resolver 2x2</button>
+    </div>
+
+    <div id="sys3x3" class="system-form">
+        <p style="text-align:center; color:#7f8c8d;">Forma: ax + by + cz = d</p>
+        <div class="row">
+            <input type="number" id="ma1" placeholder="a1"> <span>x +</span>
+            <input type="number" id="mb1" placeholder="b1"> <span>y +</span>
+            <input type="number" id="mc1" placeholder="c1"> <span>z =</span>
+            <input type="number" id="md1" placeholder="d1">
+        </div>
+        <div class="row">
+            <input type="number" id="ma2" placeholder="a2"> <span>x +</span>
+            <input type="number" id="mb2" placeholder="b2"> <span>y +</span>
+            <input type="number" id="mc2" placeholder="c2"> <span>z =</span>
+            <input type="number" id="md2" placeholder="d2">
+        </div>
+        <div class="row">
+            <input type="number" id="ma3" placeholder="a3"> <span>x +</span>
+            <input type="number" id="mb3" placeholder="b3"> <span>y +</span>
+            <input type="number" id="mc3" placeholder="c3"> <span>z =</span>
+            <input type="number" id="md3" placeholder="d3">
+        </div>
+        <button class="solve-btn" onclick="resolver3x3()">Resolver 3x3</button>
+    </div>
+
+    <div id="resultado" class="result"></div>
+</div>
+
+<script>
+    // Intercambio de pestañas (2x2 y 3x3)
+    function switchTab(type) {
+        document.querySelectorAll('.system-form').forEach(form => form.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById('resultado').style.display = 'none';
+
+        if(type === '2x2') {
+            document.getElementById('sys2x2').classList.add('active');
+            event.target.classList.add('active');
+        } else {
+            document.getElementById('sys3x3').classList.add('active');
+            event.target.classList.add('active');
+        }
+    }
+
+    // Lógica para resolver 2x2 (Regla de Cramer)
+    function resolver2x2() {
+        const a1 = parseFloat(document.getElementById('a1').value);
+        const b1 = parseFloat(document.getElementById('b1').value);
+        const c1 = parseFloat(document.getElementById('c1').value);
+        const a2 = parseFloat(document.getElementById('a2').value);
+        const b2 = parseFloat(document.getElementById('b2').value);
+        const c2 = parseFloat(document.getElementById('c2').value);
+
+        if (isNaN(a1) || isNaN(b1) || isNaN(c1) || isNaN(a2) || isNaN(b2) || isNaN(c2)) {
+            mostrarResultado("Por favor, rellena todos los campos.");
+            return;
+        }
+
+        const detPrincipal = (a1 * b2) - (b1 * a2);
+
+        if (detPrincipal === 0) {
+            mostrarResultado("El sistema no tiene solución única (Determinante = 0).");
+            return;
+        }
+
+        const detX = (c1 * b2) - (b1 * c2);
+        const detY = (a1 * c2) - (c1 * a2);
+
+        const x = detX / detPrincipal;
+        const y = detY / detPrincipal;
+
+        mostrarResultado(`<strong>Solución:</strong><br>x = ${x.toFixed(2)}<br>y = ${y.toFixed(2)}`);
+    }
+
+    // Lógica para resolver 3x3 (Regla de Sarrus / Cramer)
+    function resolver3x3() {
+        const getVal = (id) => parseFloat(document.getElementById(id).value);
+        
+        const a1 = getVal('ma1'), b1 = getVal('mb1'), c1 = getVal('mc1'), d1 = getVal('md1');
+        const a2 = getVal('ma2'), b2 = getVal('mb2'), c2 = getVal('mc2'), d2 = getVal('md2');
+        const a3 = getVal('ma3'), b3 = getVal('mb3'), c3 = getVal('mc3'), d3 = getVal('md3');
+
+        if ([a1,b1,c1,d1,a2,b2,c2,d2,a3,b3,c3,d3].some(isNaN)) {
+            mostrarResultado("Por favor, rellena todos los campos.");
+            return;
+        }
+
+        // Determinante de la matriz principal
+        const detPrincipal = a1*(b2*c3 - c2*b3) - b1*(a2*c3 - c2*a3) + c1*(a2*b3 - b2*a3);
+
+        if (detPrincipal === 0) {
+            mostrarResultado("El sistema no tiene solución única (Determinante = 0).");
+            return;
+        }
+
+        // Determinantes de X, Y, Z reemplazando la columna de resultados (d)
+        const detX = d1*(b2*c3 - c2*b3) - b1*(d2*c3 - c2*d3) + c1*(d2*b3 - b2*d3);
+        const detY = a1*(d2*c3 - c2*d3) - d1*(a2*c3 - c2*a3) + c1*(a2*d3 - d2*a3);
+        const detZ = a1*(b2*d3 - d2*b3) - b1*(a2*d3 - d2*a3) + d1*(a2*b3 - b2*a3);
+
+        const x = detX / detPrincipal;
+        const y = detY / detPrincipal;
+        const z = detZ / detPrincipal;
+
+        mostrarResultado(`<strong>Solución:</strong><br>x = ${x.toFixed(2)}<br>y = ${y.toFixed(2)}<br>z = ${z.toFixed(2)}`);
+    }
+
+    function mostrarResultado(mensaje) {
+        const resDiv = document.getElementById('resultado');
+        resDiv.style.display = 'block';
+        resDiv.innerHTML = mensaje;
+    }
+</script>
+
+</body>
+</html>
